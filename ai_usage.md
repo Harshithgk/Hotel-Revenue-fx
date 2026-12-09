@@ -1,0 +1,7 @@
+I used Claude (AI assistant) to generate most of the code: the analysis notebook, SQL schema and queries, fx_reporter.py and fx_live_demo.ipynb. I ran every step on my own machine, pasted the outputs back, and we fixed what broke:
+1. Kernel hang: the first FX loop (10 s timeout x 3 retries) froze my notebook; I interrupted it, tested a single API call (200 OK), and we cut it to 5 s x 2 retries.
+2. At-risk definition: the AI's first threshold (180 days) flagged only 2 of 800 customers; my output showed customers book every ~21 days, so we changed it to 60 days (119 customers).
+3. Month range: the AI expected ~40 months; my run showed 13 checkout months with Jan 2025 holding Rs 4.0M (data ends 7 Jan), so the partial month is dropped.
+4. Weekend rates: the API returned 28 Jun for a 30 Jun request; we added rate_date_used so the fallback date is visible.
+5. MySQL: I debugged the connection myself (missing pymysql, access denied), and a re-run of CREATE TABLE failed on the foreign key, showing that drop order matters.
+6. Verification: every headline number was re-computed independently (Q2 top 5 in pandas, FX growth 20.4% vs 16.8%), and the final script ran live on my machine (rate sources: live 12).
